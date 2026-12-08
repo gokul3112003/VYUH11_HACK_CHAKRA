@@ -1,0 +1,11 @@
+fastapi>=0.125,<1
+uvicorn[standard]>=0.34,<1
+httpx>=0.28,<1
+python-multipart>=0.0.20,<1
+pillow>=11,<13
+pydantic>=2.7,<3
+google-genai>=1.0,<4
+google-cloud-bigquery>=3.0,<4
+google-cloud-storage>=2.0,<4
+python-dotenv>=1.0,<2
+pytest>=8.0,<10

@@ -1,0 +1,29 @@
+services:
+  judge:
+    build:
+      context: .
+      dockerfile: Dockerfile.judge
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          from urllib.request import urlopen;
+          r = urlopen("http://127.0.0.1:8080/login", timeout=2);
+          body = r.read(8192);
+          assert r.status == 200 and r.headers.get("X-Chakra-Mode") == "isolated-synthetic-guest"
+          and b'name="guest_id"' in body and b'name="password"' in body
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

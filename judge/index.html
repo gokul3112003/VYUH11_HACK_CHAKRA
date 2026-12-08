@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guest workflow | CHAKRA V2</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#12372e;background:#eef6f1}*{box-sizing:border-box}body{margin:0}header{background:#0d322a;color:white}header>div,main{max-width:1120px;margin:auto;padding:24px}header>div{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:clamp(38px,6vw,68px);letter-spacing:-.045em;line-height:1;margin:22px 0 12px}.eyebrow{font-size:13px;letter-spacing:.13em;font-weight:800;color:#195e4f}.intro{font-size:18px;color:#36574e;max-width:790px;line-height:1.5}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:30px 0}.step{border:1px solid #c4dbd0;background:white;border-radius:15px;padding:18px}.step h2{font-size:21px;margin:0}.step p,li{line-height:1.5;color:#395a50}.step a{display:inline-block;text-decoration:none;color:white;background:#0b6450;border-radius:8px;padding:11px 13px;font-weight:700}.badge{border:1px solid #89b6a7;color:#d3ede5;border-radius:99px;padding:6px 10px;font-size:12px;font-weight:750}button{border:1px solid #a3c7ba;background:none;color:white;font:700 14px system-ui;padding:8px 10px;border-radius:8px;cursor:pointer}.evidence{background:#fff;border:1px solid #c4dbd0;border-radius:15px;padding:18px 22px;margin-top:20px}.evidence h2{font-size:22px;margin:0 0 8px}.evidence ul{padding-left:22px;margin:8px 0}.evidence li+li{margin-top:6px}.limits{background:#dceee5;border-radius:11px;padding:11px 15px;margin-top:20px}:focus-visible{outline:3px solid #b4680a;outline-offset:3px}@media(max-width:720px){.steps{grid-template-columns:1fr}main{padding:20px}.badge{display:none}}
+</style></head>
+<body>
+<header><div><strong>CHAKRA V2 <span class="badge">GUEST SESSION</span></strong><form action="/logout" method="post"><button type="submit">Sign out</button></form></div></header>
+<main>
+<div class="eyebrow">SYNTHETIC REVIEWER WORKSPACE</div><h1>Try the guest workflow.</h1>
+<p class="intro">One local guest session. Set up a fictional room, stream the included test signal, then review an observation and generate a preliminary report.</p>
+<div class="steps">
+<section class="step"><h2>1. One-Click Demo</h2><p>Jump straight into the Doctor HUD and launch the pre-loaded synthetic colonoscopy demo with ElevenLabs voice alerts and dictation.</p><a href="/v2/doctor?demo=1">Open Doctor HUD</a></section>
+<section class="step"><h2>2. Set up room</h2><p>Open the console, choose a new code, select CPU preview and apply the room settings.</p><a href="/v2/admin#setup">Open Backend Console</a></section>
+<section class="step"><h2>3. Pair the streamer</h2><p>Enter the same code and stream the included synthetic test signal. No camera is required.</p><a href="/v2/phone">Open Phone Streamer</a></section>
+</div>
+<p><strong>Bidirectional Voice Co-Pilot.</strong> Hold to dictate clinical notes with ElevenLabs Scribe STT (`scribe_v1`) and Gemini structured extraction, and enable Audio Alerts for ElevenLabs Flash TTS (`eleven_flash_v2_5`) heads-up notifications.</p>
+<section class="evidence" aria-labelledby="evidence-title">
+<h2 id="evidence-title">Reviewer evidence</h2>
+<ul>
+<li><strong>Verified locally:</strong> signed-out gate, same-origin room pairing, synthetic stream preview, reviewed note, unsigned preliminary report, sign-off refusal, and logout.</li>
+<li><strong>Repeat the checked path:</strong> open Doctor HUD and click <em>One-Click Judge Demo</em>, or pair Phone and Doctor manually. Enter or dictate “BBPS right 2 transverse 3 left 2; 8 millimeters observation in sigmoid.” Save the reviewed draft, then prepare the report. Expect 7/9, Sigmoid colon and pending pathology.</li>
+<li><strong>Synthetic scope:</strong> uses fictional case records and simulated frames; clinical sign-off and warehouse writes remain disabled in guest mode.</li>
+</ul>
+</section>
+<p class="limits"><strong>Fictional data only.</strong> Preview is not detection. Cloud services, clinical sign-off and warehouse writes are disabled.</p>
+</main>
+</body></html>

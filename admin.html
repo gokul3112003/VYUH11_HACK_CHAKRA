@@ -1,0 +1,1104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHAKRA V2 — Backend Console</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#F6F8FC;--panel:#FFFFFF;--panel-elevated:#F0F4F9;--line:#E0E3EB;--text:#1F1F1F;--muted:#5E5E5E;
+  --accent:#0B57D0;--accent-subtle:#EAF1FB;--ok:#059669;--warn:#D97706;--code-bg:#F8FAFC;--code-border:#D3E3FD;
+  --code-text:#0B57D0;--btn-bg:#1F1F1F;--btn-text:#FFFFFF;--side-bg:#F6F8FC;--top-bg:#FFFFFF;
+}
+html.dark{
+  --bg:#1F1F1F;--panel:#292A2D;--panel-elevated:#35363A;--line:#3C4043;--text:#E8EAED;--muted:#9AA0A6;
+  --accent:#A8C7FA;--accent-subtle:#004A77;--ok:#10B981;--warn:#F59E0B;--code-bg:#202124;--code-border:#5F6368;
+  --code-text:#A8C7FA;--btn-bg:#A8C7FA;--btn-text:#041E49;--side-bg:#1F1F1F;--top-bg:#292A2D;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Google Sans",Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;transition:background .2s,color .2s}
+.side{width:240px;background:var(--side-bg);border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.03em;padding:4px 8px 20px;color:var(--text)}
+.logo-icon{color:var(--accent);display:grid;place-items:center}
+.nav{padding:10px 14px;border-radius:8px;color:var(--muted);cursor:pointer;font-size:13.5px;font-weight:500;border:1px solid transparent;text-align:left;background:none;transition:all .15s}
+.nav:hover{background:var(--accent-subtle);color:var(--text)}
+.nav.active{background:var(--accent-subtle);color:var(--accent);font-weight:600}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:62px;border-bottom:1px solid var(--line);padding:0 26px;display:flex;align-items:center;justify-content:space-between;background:var(--top-bg)}
+.pill{font-size:12px;padding:6px 14px;border-radius:8px;background:var(--accent-subtle);border:1px solid var(--line);color:var(--text);display:inline-flex;align-items:center;gap:7px;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn)} .dot.ok{background:var(--ok)}
+.content{padding:26px;max-width:1300px;width:100%}
+.grid3{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:all .2s}
+h2{margin:0 0 6px;font-size:21px;font-weight:700;letter-spacing:-.01em}
+h3{margin:0 0 14px;font-size:15px;color:var(--text);font-weight:600}
+.sub{color:var(--muted);font-size:13px;margin:0 0 20px;line-height:1.45}
+label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin:10px 0 5px}
+input,select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:13px;font-family:inherit}
+.btn{background:var(--btn-bg);color:var(--btn-text);border:0;padding:10px 16px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;transition:opacity .15s}
+.btn:hover{opacity:.9}
+.btn.ghost{background:var(--accent-subtle);color:var(--text);border:1px solid var(--line)}
+.btn.ok{background:var(--ok);color:#fff}
+.codebox{font-family:ui-monospace,SFMono-Regular,monospace;font-size:30px;font-weight:800;letter-spacing:.18em;text-align:center;padding:14px;background:var(--code-bg);border:1.5px dashed var(--code-border);border-radius:12px;color:var(--code-text)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.row:last-child{border:0}
+.hide{display:none}
+.barwrap{background:var(--bg);border-radius:6px;height:9px;overflow:hidden;margin-top:5px;border:1px solid var(--line)}
+.bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--ok))}
+img.preview{width:100%;border-radius:12px;border:1px solid var(--line);margin-top:12px;background:#000}
+.modalBg{position:fixed;inset:0;background:rgba(0,0,0,0.55);place-items:center;padding:20px;z-index:100;backdrop-filter:blur(2px)}
+table.chakra-table{width:100%;border-collapse:collapse;font-size:12.5px;text-align:left}
+table.chakra-table th{background:var(--panel-elevated);color:var(--muted);padding:11px 14px;border-bottom:1px solid var(--line);font-weight:600;letter-spacing:.02em}
+table.chakra-table td{padding:10px 14px;border-bottom:1px solid var(--line);color:var(--text);vertical-align:middle}
+table.chakra-table tr:hover td{background:var(--accent-subtle)}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600}
+.badge-ok{background:#d1fae5;color:#065f46}
+.badge-warn{background:#fef3c7;color:#92400e}
+.badge-danger{background:#fef3c7;color:#92400e}
+.badge-info{background:var(--accent-subtle);color:var(--accent)}
+html.dark .badge-ok{background:#064e3b;color:#a7f3d0}
+html.dark .badge-warn{background:#78350f;color:#fde68a}
+html.dark .badge-danger{background:#78350f;color:#fde68a}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.skeleton{background:linear-gradient(90deg,var(--panel-elevated) 25%,var(--line) 50%,var(--panel-elevated) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px}
+.skeleton-card{height:110px;width:100%;margin-bottom:12px}
+.clinical-footer{margin-top:auto;padding:14px 26px;border-top:1px solid var(--line);background:var(--top-bg);display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);flex-wrap:wrap;gap:10px}
+.footer-link{background:none;border:none;color:var(--accent);font-size:11.5px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit}
+.footer-link:hover{color:var(--text)}
+.footer-modal{max-width:540px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 12px 36px rgba(0,0,0,0.18)}
+</style><style>
+.side,.main,.content,.card,.grid2>*,.grid3>*{min-width:0}
+.side{flex:0 0 clamp(195px,17vw,245px)}
+.content{max-width:none;padding:clamp(12px,2vw,32px)}
+.top{height:auto;min-height:62px;padding:12px clamp(12px,2vw,26px);gap:12px;flex-wrap:wrap}
+.top>div,.card div[style*="display:flex"],.eg-tools,.clinical-footer{flex-wrap:wrap}
+.grid2,.grid3{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
+.row{gap:8px;flex-wrap:wrap}.card{overflow-wrap:anywhere}
+.card input,.card select,.card img{max-width:100%;min-width:0}
+.eg-scroll{min-width:0;overflow-x:auto}
+.mobile-sections{display:none}
+@media(max-width:800px){
+ body{flex-direction:column}
+ .side{width:100%;flex:auto;padding:10px 14px;display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,1.6fr);align-items:center;gap:8px;border-right:0;border-bottom:1px solid var(--line)}
+ .side .nav{display:none}.mobile-sections{display:block;min-width:0}
+ .side>div:first-child{margin:0!important;padding:0!important}
+ .side>div:last-child{grid-column:1/-1;display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;border:0!important;padding:0!important}
+ .side>div:last-child a{font-size:12px;padding:6px}
+ .top{min-height:0}.top .pill{padding:5px 8px}
+ .content .card{padding:14px}
+ .content [style*="display:grid"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))!important}
+ .eg-scroll #eg-graph{min-width:680px}
+ .content pre,.card pre{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+ .modalBg>div{max-width:100%;max-height:90dvh;overflow:auto}
+}
+</style><style>
+.conf-wheel{position:relative;display:block;width:100%;height:44px;--wheel:30px}
+.conf-wheel.ready input{position:absolute;inset:0;width:100%;height:44px;margin:0;padding:0;border:0;opacity:0;cursor:pointer;z-index:1}
+.conf-wheel.ready input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--wheel);height:var(--wheel)}
+.conf-wheel.ready input,.conf-wheel.ready input::-webkit-slider-runnable-track{-webkit-appearance:none}
+.conf-wheel.ready input::-moz-range-thumb{width:var(--wheel);height:var(--wheel);border:0}
+.conf-wheel::before,.conf-wheel img{display:none}
+.conf-wheel.ready::before{content:"";display:block;position:absolute;left:calc(var(--wheel)/2);right:calc(var(--wheel)/2);top:calc(50% - 3px);height:6px;border-radius:6px;background:linear-gradient(to right,var(--accent) var(--fill),var(--line) var(--fill))}
+.conf-wheel.ready img{display:block;position:absolute;left:0;top:50%;width:var(--wheel);height:var(--wheel);pointer-events:none;border-radius:50%;background:white;transform:translate(var(--travel),-50%) rotate(var(--angle))}
+.conf-wheel:focus-within{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+@media(prefers-reduced-motion:reduce){.conf-wheel.ready img{transform:translate(var(--travel),-50%)}}
+@media(forced-colors:active){.conf-wheel.ready input{opacity:1;appearance:auto}.conf-wheel.ready::before,.conf-wheel.ready img{display:none}}
+</style><style>
+@media(min-width:801px){
+ .side{position:sticky;top:0;height:100vh;height:100dvh;align-self:flex-start;overflow-y:auto;overscroll-behavior:contain}
+ .side>.nav{flex:1 0 auto;min-height:44px;width:100%;display:flex;align-items:center}
+ .side>div{flex-shrink:0}
+}
+</style><script src="/v2/assets/operation-feedback.js"></script></head><body>
+<aside class="side">
+  <div class="brand">
+    <img src="/logo.png" alt="CHAKRA Logo" style="height:32px;width:auto;object-fit:contain" onerror="this.style.display='none';document.getElementById('svgLogo').style.display='block'">
+    <div id="svgLogo" class="logo-icon" style="display:none">
+      <svg width="26" height="26" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="7" stroke-dasharray="6 3" opacity="0.85"/>
+        <circle cx="50" cy="50" r="28" stroke="currentColor" stroke-width="6"/>
+        <circle cx="50" cy="50" r="12" fill="currentColor"/>
+        <path d="M50 6 L50 22 M50 78 L50 94 M6 50 L22 50 M78 50 L94 50 M19 19 L30 30 M70 70 L81 81 M19 81 L30 70 M70 30 L81 19" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span>CHAKRA</span>
+  </div>
+  <select class="mobile-sections" aria-label="Admin section"></select>
+  <button class="nav active" onclick="tab('setup',this)">1. Setup & Pairing</button>
+  <button class="nav" onclick="tab('models',this)">2. Model Registry</button>
+  <button class="nav" onclick="tab('workers',this)">3. Compute Workers</button>
+  <button class="nav" onclick="tab('analytics',this)">4. BigQuery Analytics</button>
+  <button class="nav" onclick="tab('history',this)">5. Patient History & Reconciliation</button>
+  <button class="nav" onclick="tab('runs',this)">6. Runs (Job History)</button>
+  <button class="nav" onclick="tab('review',this)">7. Review & FL Curation</button>
+  <button class="nav" id="galaxyNav" onclick="tab('galaxy',this)">Patient results map</button>
+  <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px">
+    <a id="docLink" href="/v2/doctor" target="_blank" class="btn ok" style="text-align:center;text-decoration:none">Open Doctor HUD ↗</a>
+    <a id="phoneLink" href="/v2/phone" target="_blank" class="btn ghost" style="text-align:center;text-decoration:none">Open Phone Streamer ↗</a>
+    <a href="/v1" style="font-size:12px;color:var(--muted);text-align:center;text-decoration:none;margin-top:4px">Legacy V1 Prototype</a>
+  </div>
+</aside>
+<div class="main">
+  <header class="top">
+    <div style="font-size:13px;color:var(--muted)">GCP Project: <b style="color:var(--text)">girpolypposframesrealcolon</b> · <b style="color:var(--text)">asia-south1 / asia-southeast1 L4</b></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button id="themeToggle" class="pill" style="cursor:pointer" onclick="toggleTheme()"><span id="themeIcon" style="display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></span> <span id="themeLabel">Light Mode</span></button>
+      <span class="pill"><span id="gpuDot" class="dot"></span><span id="gpuTxt">Waking Cloud Run L4...</span></span>
+      <span class="pill"><span id="phoneDot" class="dot"></span><span id="phoneTxt">Phone: Waiting</span></span>
+    </div>
+  </header>
+  <div class="content">
+    <section id="tab-galaxy" class="hide">
+<style>
+#tab-galaxy .eg-head,#tab-galaxy .eg-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#tab-galaxy .eg-head{justify-content:space-between}#eg-count{font-weight:700}#eg-time{color:var(--muted)}
+.eg-tools select{width:auto}.eg-tools label{display:inline-flex;align-items:center;gap:6px}.eg-tools input{width:auto}
+.eg-board{display:grid;grid-template-columns:minmax(0,3fr) minmax(190px,1fr);margin-top:12px;background:#111622;color:#e9edf6;border-radius:14px;overflow:hidden}
+#eg-graph{width:100%;min-height:320px;background:radial-gradient(ellipse at center,#172336,#0c111c)}
+#eg-graph [role=button]{cursor:pointer}#eg-graph [role=button]:focus{outline:2px solid white}
+#eg-detail{padding:14px;max-height:450px;overflow:auto}#eg-detail h3{color:#fff}.eg-run{border-top:1px solid #35445b;padding:10px 0}.eg-run p{margin:4px 0}.eg-run a{color:#9bd8ff;margin-right:8px}
+@media(max-width:850px){.eg-board{grid-template-columns:1fr}#eg-detail{max-height:none}}
+</style>
+<div class="eg-head"><h2>Patient results map</h2><b id="eg-count">Loading results…</b><small id="eg-time" role="status"></small></div>
+<div class="eg-tools">
+<label>Layout <select id="eg-layout"><option value="cluster">By cluster</option><option value="galaxy">Galaxy</option></select></label>
+<label>Cohort <select id="eg-filter"><option value="">All patients</option><option value="dataset-labeled polyp">Labeled polyp</option><option value="dataset-labeled no polyp">Labeled no polyp</option><option value="other lower-GI annotation">Other lower-GI</option></select></label>
+<label>Patient <select id="eg-patient"></select></label><label><input id="eg-flags" type="checkbox"> Model flagged</label>
+</div><p>Large nodes are fictional patients. Each satellite is one model run. Green means a saved result is available.</p>
+<div class="eg-board"><div class="eg-scroll"><svg id="eg-graph" viewBox="0 0 990 460" role="group" aria-label="Interactive patient and model run graph"></svg></div><div id="eg-detail"></div></div>
+</section>
+    <section id="tab-setup">
+      <h2>Clinical Session Setup & Mobile Pairing</h2>
+      <p class="sub">Request a model, threshold and compute mode. The result identifies what actually ran. Scan the QR code or enter the 6-digit code on the phone capture page. Frames are processed only after the doctor starts the procedure.</p>
+      <div class="grid3">
+        <div class="card">
+          <h3>1. Pairing Room & Mobile QR</h3>
+          <div style="display:flex;align-items:center;gap:12px;margin:10px 0">
+            <div id="codeBox" class="codebox" style="flex:1">------</div>
+            <div id="qrInline" style="background:#fff;padding:6px;border-radius:12px;border:1px solid var(--line);cursor:pointer;flex-shrink:0" onclick="openQrModal()" title="Click to enlarge QR Code"></div>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:14px">
+            <button class="btn" style="flex:1" onclick="mintRoom()">New 6-Digit Code</button>
+            <button class="btn ghost" style="width:auto;display:inline-flex;align-items:center;gap:5px" onclick="openQrModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>Show QR</button>
+            <button class="btn ghost" style="width:auto" onclick="copyCode()">Copy</button>
+          </div>
+          <div class="row"><span>Procedure ID</span><b id="procId">--</b></div>
+          <div class="row"><span>Patient Consent</span><b id="consentStatus" style="color:var(--warn)">Awaiting Patient</b></div>
+          <div class="row"><span>Phone Feed</span><b id="phoneState">Not paired</b></div>
+          <div class="row"><span>Doctor HUD Gate</span><b id="docState">Standby (Locked)</b></div>
+          <div class="row"><span>Frames Processed</span><b id="frameCnt">0</b></div>
+        </div>
+        <div class="card">
+          <h3>2. Model, Threshold & Worker</h3>
+          <label for="modelSel">Requested detector model</label>
+          <select id="modelSel"><option value="yolovit_yolo">YOLOViT-YOLO (requested)</option><option value="pvt_pranet_v1">PVT-PraNet-V1 (request only)</option><option value="chakranet">AdaBN-ChakraNet (request only)</option></select>
+          <label for="confRange">Confidence Threshold: <b id="confVal">0.45</b></label>
+          <div class="conf-wheel"><input id="confRange" type="range" min="0.15" max="0.90" step="0.05" value="0.45" oninput="confVal.textContent=Number(this.value).toFixed(2)"><img src="/logo.png" alt="" aria-hidden="true" draggable="false"></div>
+          <label for="workerSel">Requested compute mode</label>
+          <select id="workerSel"><option value="cloud_run_l4">Cloud Run NVIDIA L4 worker (requested)</option><option value="cpu_preview">CPU preview (no detector)</option></select>
+          <label>Endoscopist ID</label>
+          <input id="docId" value="DR-GOKUL-R">
+          <button class="btn ok" style="width:100%;margin-top:14px" onclick="applyConfig()">Apply Live Configuration</button>
+          <div id="cfgMsg" role="status" style="font-size:12px;color:var(--ok);margin-top:8px"></div>
+        </div>
+        <div class="card">
+          <h3>3. Single-frame check (upload or cloud clip)</h3>
+          <p style="font-size:12px;color:var(--muted);margin-top:0">Sends one image or one sampled frame from a video. This does not benchmark a whole clip, verify model accuracy, or establish clinical performance.</p>
+          <label>Select Cloud Demo Video (from GCS):</label>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <select id="cloudClipSel" style="flex:1"></select>
+            <button class="btn ok" style="width:auto" onclick="runCloudClipTest()">Check one frame</button>
+          </div>
+          <label>Or Upload Local File:</label>
+          <input type="file" id="testFile" accept="image/*,video/*">
+          <button class="btn" style="width:100%;margin-top:10px" onclick="runAdminTest()">Check one uploaded frame</button>
+          <div id="testMeta" role="status" style="font-size:12px;color:var(--accent);margin-top:8px"></div>
+          <img id="testImg" class="preview hide" alt="Returned frame from the single-frame check">
+          <video id="tmpVid" class="hide" muted playsinline></video>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-models" class="hide">
+      <h2>Model registry</h2>
+      <p class="sub">Availability in this catalog does not prove which model ran. Check the verified model on each inference result.</p>
+      <div id="modelGrid" class="grid2"></div>
+    </section>
+
+    <section id="tab-workers" class="hide">
+      <h2>Compute Workers</h2>
+      <p class="sub">Zero-key IAM routing to Google Cloud Run NVIDIA L4 with scale-to-zero efficiency.</p>
+      <div class="grid2">
+        <div class="card"><h3>Cloud Run L4 GPU (chakra-vision)</h3><div class="row"><span>Region</span><b>asia-southeast1 (NVIDIA L4 24GB)</b></div><div class="row"><span>Scale Policy</span><b>Scale-to-Zero (min=0, max=1)</b></div><div class="row"><span>Status</span><b id="wL4State" style="color:var(--ok)">Checking...</b></div></div>
+        <div class="card"><h3>Cloud Run Clinical OS (chakra-os)</h3><div class="row"><span>Region</span><b>asia-south1 (Mumbai · MeitY)</b></div><div class="row"><span>Service Account</span><b>chakra-review-runtime (Least Privilege)</b></div><div class="row"><span>LLM & Audio</span><b>Vertex AI Gemini 3.8 Flash + TTS</b></div></div>
+      </div>
+    </section>
+
+    <section id="tab-analytics" class="hide">
+      <h2>Live BigQuery Quality & ADR Warehouse</h2>
+      <p class="sub">Committed only after mandatory clinician HITL sign-off. Verified read-only via Google BigQuery MCP (<code>https://bigquery.googleapis.com/mcp</code>).</p>
+      <button class="btn ghost" style="margin-bottom:14px" onclick="loadAnalytics()">Refresh BigQuery Metrics</button>
+      <div id="bqWrap" class="grid2"></div>
+    </section>
+
+    <section id="tab-history" class="hide">
+      <h2>Longitudinal Patient History & Pathology Reconciliation</h2>
+      <p class="sub">When a patient returns, how quickly can the endoscopist find the previous finding, inspect its image, and verify what pathology eventually reported? Explore the 4 clinical demonstration cases below.</p>
+      
+      <div class="card" style="margin-bottom:18px">
+        <div style="display:flex;gap:10px;align-items:center">
+          <input id="histPatientInput" value="DEMO-PATIENT-01" style="flex:1" placeholder="Enter Patient ID (e.g. DEMO-PATIENT-01)">
+          <button class="btn ok" style="width:auto" onclick="loadPatientHistory(histPatientInput.value)">Open Patient Record</button>
+          <button class="btn ghost" style="width:auto" onclick="loadPatientHistory('DEMO-PATIENT-01')">Patient 01 (Chennai)</button>
+          <button class="btn ghost" style="width:auto" onclick="testCrossHospitalSecurity()">Test Hospital Boundary (Mumbai 403)</button>
+        </div>
+        <div id="histSecurityMsg" style="margin-top:10px;font-size:12px"></div>
+      </div>
+
+      <div id="histContent" class="hide">
+        <div class="card" style="margin-bottom:18px;background:var(--accent-subtle)">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <b id="histPatId" style="font-size:16px;color:var(--text)">DEMO-PATIENT-01</b>
+              <span id="histAbha" class="pill" style="margin-left:10px">ABHA-HASH-677466</span>
+            </div>
+            <div><span>Home Hospital: </span><b id="histHospId">HOSP-CHENNAI-01</b></div>
+          </div>
+        </div>
+
+        <div id="encountersList"></div>
+
+        <div class="card" style="margin-top:18px">
+          <h3>Simulate Delayed Pathology Lab Result Arrival (Case 2)</h3>
+          <p style="font-size:12px;color:var(--muted);margin-top:0">Simulate histopathology lab completing analysis 5 days post-procedure: updates finding from PENDING to SIGNED, preserves clinician review, and recalculates surveillance.</p>
+          <div style="display:flex;gap:10px;align-items:center">
+            <select id="pathFindingSelect" style="flex:1">
+              <option value="FND-2025-01">FND-2025-01 (Cecum · Tubular Adenoma)</option>
+              <option value="FND-2026-PENDING-02">FND-2026-PENDING-02 (Descending Colon · Pending -> Serrated Polyp)</option>
+            </select>
+            <button class="btn ok" style="width:auto" onclick="simulatePathologyArrival()">Sign & Reconcile Pathology Result</button>
+          </div>
+          <div id="pathReconcileResult" style="margin-top:12px;font-size:12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-runs" class="hide">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <div>
+          <h2>6. Runs (Backend Job History)</h2>
+          <p class="sub" style="margin-bottom:12px">Searchable ledger of all CADe/CADx inference executions, benchmark video evaluations, and live Doctor procedures.</p>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn ghost" style="width:auto;padding:8px 14px" onclick="loadRuns()">Refresh Runs</button>
+          <button class="btn ok" style="width:auto;padding:8px 14px" onclick="switchToReviewTab()">Open Review & Curation ↗</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;padding:14px 18px">
+        <div style="display:flex;gap:12px;align-items:center">
+          <input id="runSearchInput" placeholder="Search runs by ID, input clip, model, worker, or status..." style="flex:1" oninput="filterRunsTable()">
+          <select id="runStatusFilter" style="width:180px" onchange="filterRunsTable()">
+            <option value="all">All Review Statuses</option>
+            <option value="accepted">Accepted (FL-Eligible)</option>
+            <option value="dismissed">Dismissed</option>
+            <option value="pending">Pending Review</option>
+          </select>
+          <span id="runCountBadge" class="pill" style="font-weight:600">-- Runs</span>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="overflow-x:auto">
+          <table class="chakra-table" id="runsTable">
+            <thead>
+              <tr>
+                <th>Run ID</th>
+                <th>Timestamp</th>
+                <th>Input Clip / Source</th>
+                <th>Model</th>
+                <th>Frames (Flagged)</th>
+                <th>Inference FPS</th>
+                <th>Compute Worker</th>
+                <th>Review Status</th>
+                <th style="text-align:center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="runsTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-review" class="hide">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <div>
+          <h2>7. Clinician Review & Federated Learning Curation</h2>
+          <p class="sub" style="margin-bottom:12px">Adjudicate automated AI polyp detections. Clinician-accepted runs are marked FL-eligible and exported into zero-PHI training manifests for distributed hospital model rounds.</p>
+        </div>
+        <button class="btn ok" style="width:auto;padding:8px 16px;display:inline-flex;align-items:center;gap:6px" onclick="exportFlManifest()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export FL Dataset Manifest (.jsonl)</span>
+        </button>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;padding:14px 18px">
+        <div style="display:flex;gap:12px;align-items:center">
+          <label style="margin:0;font-weight:600;white-space:nowrap">Select Backend Run:</label>
+          <select id="reviewRunSel" style="flex:1" onchange="onReviewRunSelect()"></select>
+          <button class="btn ghost" style="width:auto;padding:8px 14px" onclick="loadReviewTab()">Refresh</button>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <!-- Media / Frame Evidence Player Card -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h3 style="margin:0" id="previewTitle">Media & Evidence Preview</h3>
+            <span id="previewBadge" class="pill">No Run Selected</span>
+          </div>
+
+          <!-- Video Player for MP4 clips -->
+          <div id="reviewVideoWrap" class="hide">
+            <video id="reviewVideo" controls playsinline style="width:100%;border-radius:12px;background:#000;border:1px solid var(--line);max-height:340px"></video>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px;text-align:right">Direct GCS HTTP 206 Byte-Range Streaming</div>
+          </div>
+
+          <!-- Image Preview for Frames / AVI JPEGs -->
+          <div id="reviewImgWrap" class="hide">
+            <img id="reviewImg" class="preview" style="max-height:340px;object-fit:contain;margin-top:0" alt="Evidence Frame">
+            <div style="font-size:11px;color:var(--muted);margin-top:6px;text-align:right">OpenCV / GCS Ephemeral Frame Capture</div>
+          </div>
+
+          <!-- No Media Placeholder -->
+          <div id="reviewNoMedia" style="padding:48px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px">
+            Select a run from the dropdown above to inspect bound video clips and flagged candidate polyp frames.
+          </div>
+
+          <!-- Flagged Frames Evidence Gallery -->
+          <div id="evidenceGalleryWrap" style="margin-top:14px" class="hide">
+            <h4 style="margin:0 0 8px;font-size:12px;color:var(--muted)">Flagged Candidate Frame Evidence:</h4>
+            <div id="evidenceChips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+          </div>
+        </div>
+
+        <!-- Run Summary & Clinician Adjudication Card -->
+        <div class="card">
+          <h3 style="margin-top:0">Run Summary & FL Curation</h3>
+          <div id="runSummaryBox">
+            <div class="row"><span>Run ID</span><b id="sumRunId" style="font-family:monospace">--</b></div>
+            <div class="row"><span>Execution Timestamp</span><b id="sumTs">--</b></div>
+            <div class="row"><span>Hospital Tenant</span><b id="sumHosp">HOSP-CHENNAI-01</b></div>
+            <div class="row"><span>Recorded model label</span><b id="sumModel">--</b></div>
+            <div class="row"><span>Confidence Threshold</span><b id="sumThresh">--</b></div>
+            <div class="row"><span>Frames Processed / Flagged</span><b id="sumFrames">--</b></div>
+            <div class="row"><span>Execution Speed</span><b id="sumFps">--</b></div>
+            <div class="row"><span>Compute Backend</span><b id="sumWorker">--</b></div>
+            <div class="row"><span>FL Eligibility</span><b id="sumFlStatus">--</b></div>
+          </div>
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+            <h4 style="margin:0 0 10px;font-size:14px">Clinician Adjudication (HITL)</h4>
+            <label>Adjudication Notes & Rationale (Zero-PHI Enforced):</label>
+            <textarea id="reviewReason" rows="3" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:13px;font-family:inherit;resize:vertical" placeholder="Enter clinical rationale (e.g. 'True positive Paris 0-Is mucosal elevation verified in cecum; high quality candidate for FL round')..."></textarea>
+            
+            <div style="display:flex;gap:10px;margin-top:12px">
+              <button class="btn ok" style="flex:1" onclick="submitRunReview('accepted')">Accept Run (FL-Eligible)</button>
+              <button class="btn" style="flex:1;background:#b45309;color:#fff" onclick="submitRunReview('dismissed')">Dismiss Run</button>
+            </div>
+            <div id="reviewFeedback" style="margin-top:10px;font-size:12.5px;font-weight:500"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="clinical-footer">
+    <div>
+      <span>CHAKRA AI Clinical OS (V2) · Non-SaMD Clinical Documentation & Adjunctive CADe Prototype</span>
+      · <span>CDSCO Class B Positioning</span>
+    </div>
+    <div style="display:flex;gap:14px">
+      <button class="footer-link" onclick="openModal('privacyModal')">Privacy & DPDP Notice</button>
+      <button class="footer-link" onclick="openModal('termsModal')">Terms of Use (Non-SaMD Prototype)</button>
+    </div>
+  </footer>
+</div>
+
+<!-- Mobile Pairing QR Code Pop-Up Modal -->
+<div id="qrModal" class="modalBg" style="display:none">
+  <div class="card" style="max-width:380px;width:100%;text-align:center;padding:24px;border-radius:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0;font-size:16px;display:flex;align-items:center;gap:8px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        <span>Scan with Mobile Scope</span>
+      </h3>
+      <button class="btn ghost" style="width:auto;padding:4px 8px" onclick="closeQrModal()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 16px">Open your phone camera to pair live scope stream instantly with Room <b id="qrRoomCode" style="color:var(--accent)">------</b></p>
+    <div id="qrModalBox" style="background:#fff;padding:14px;border-radius:14px;display:inline-block;border:1px solid var(--line)"></div>
+    <div id="qrUrlLabel" style="font-family:monospace;font-size:11px;color:var(--muted);margin-top:14px;word-break:break-all"></div>
+  </div>
+</div>
+
+<!-- Privacy & DPDP Notice Modal -->
+<div id="privacyModal" class="modalBg" style="display:none">
+  <div class="footer-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:10px">
+      <h3 style="margin:0;font-size:16px">CHAKRA Privacy & DPDP Act 2023 Notice</h3>
+      <button class="btn ghost" style="width:auto;padding:4px 8px" onclick="closeModal('privacyModal')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div style="font-size:12.5px;color:var(--text);line-height:1.55;display:flex;flex-direction:column;gap:10px">
+      <p style="margin:0"><b>Demo identifiers.</b> Hospital UHID and ABHA examples on the cohort map are fictional. Use only synthetic patient details in this demo.</p>
+      <p style="margin:0"><b>Encryption.</b> Browser connections use HTTPS. Google Cloud Storage encrypts stored objects at rest.</p>
+      <p style="margin:0"><b>Access.</b> The research cohort and its run summaries are available to demo viewers. Real patient use requires authenticated clinical roles and hospital-specific access checks.</p>
+      <p style="margin:0"><b>Gemini run guides.</b> The saved guides explain boxes and masks. Their generation used model descriptions and excluded patient identifiers, videos and clinical notes.</p>
+    </div>
+    <button class="btn" style="width:100%;margin-top:16px" onclick="closeModal('privacyModal')">Acknowledge & Close</button>
+  </div>
+</div>
+
+<!-- Terms of Use Modal -->
+<div id="termsModal" class="modalBg" style="display:none">
+  <div class="footer-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:10px">
+      <h3 style="margin:0;font-size:16px">Terms of Use — Non-SaMD Research Prototype</h3>
+      <button class="btn ghost" style="width:auto;padding:4px 8px" onclick="closeModal('termsModal')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div style="font-size:12.5px;color:var(--text);line-height:1.55;display:flex;flex-direction:column;gap:10px">
+      <p style="margin:0"><b>1. CDSCO Class B Scope:</b> CHAKRA V2 is an investigational software prototype designed for clinical research and workflow augmentation. It does not replace clinician judgment.</p>
+      <p style="margin:0"><b>2. Non-Diagnostic CADe Positioning:</b> Real-time bounding box annotations generated by NVIDIA L4 workers represent visual prompts only. The system does not assert definitive histological diagnosis or optical biopsy classification.</p>
+      <p style="margin:0"><b>3. Histopathology Mandate:</b> All polyp detections remain provisionally labeled as PENDING_HISTOPATHOLOGY until formalin-fixed specimen evaluation is completed and signed off.</p>
+      <p style="margin:0"><b>4. Attested Sign-Off:</b> The attending gastroenterologist maintains sole legal and clinical accountability for all recorded Boston Bowel Prep Scale (BBPS) scores and surveillance intervals.</p>
+    </div>
+    <button class="btn" style="width:100%;margin-top:16px" onclick="closeModal('termsModal')">Acknowledge & Close</button>
+  </div>
+</div>
+
+<script>
+let roomCode=null, ws=null;
+
+function openModal(id){ const el=document.getElementById(id); if(el) el.style.display='flex'; }
+function closeModal(id){ const el=document.getElementById(id); if(el) el.style.display='none'; }
+
+function initTheme(){
+  const saved=localStorage.getItem('chakra_theme')||'light';
+  if(saved==='dark'){ document.documentElement.classList.add('dark'); updateThemeIcon(true); }
+  else { document.documentElement.classList.remove('dark'); updateThemeIcon(false); }
+}
+function toggleTheme(){
+  const isDark=document.documentElement.classList.toggle('dark');
+  localStorage.setItem('chakra_theme',isDark?'dark':'light');
+  updateThemeIcon(isDark);
+}
+function updateThemeIcon(isDark){
+  const el=document.getElementById('themeIcon');
+  const lbl=document.getElementById('themeLabel');
+  if(el){
+    el.innerHTML = isDark
+      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+  }
+  if(lbl) lbl.textContent=isDark?'Dark Mode':'Light Mode';
+}
+initTheme();
+
+function tab(id,el){
+  document.querySelectorAll('section[id^="tab-"]').forEach(s=>s.classList.add('hide'));
+  document.getElementById('tab-'+id).classList.remove('hide');
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  if(id==='analytics') loadAnalytics();
+  if(id==='history') loadPatientHistory('DEMO-PATIENT-01');
+  if(id==='runs') loadRuns();
+  if(id==='review') loadReviewTab();
+}
+async function loadPatientHistory(pId){
+  histSecurityMsg.textContent = 'Loading patient history...';
+  histSecurityMsg.style.color = 'var(--accent)';
+  histContent.classList.remove('hide');
+  encountersList.innerHTML = '<div class="card skeleton skeleton-card"></div><div class="card skeleton skeleton-card"></div>';
+  try {
+    const res = await fetch(`/api/v2/patients/${pId}/history`, {
+      headers: { 'X-Hospital-ID': 'HOSP-CHENNAI-01' }
+    });
+    if(!res.ok){
+      const err = await res.json();
+      histSecurityMsg.textContent = `Error: ${err.detail}`;
+      histSecurityMsg.style.color = '#d97706';
+      histContent.classList.add('hide');
+      return;
+    }
+    const data = await res.json();
+    histSecurityMsg.textContent = `Verified: Patient records secured within tenant boundary (${data.hospital_id})`;
+    histSecurityMsg.style.color = 'var(--ok)';
+    histContent.classList.remove('hide');
+    histPatId.textContent = data.patient_id;
+    histAbha.textContent = data.abha_id;
+    histHospId.textContent = data.hospital_id;
+
+    encountersList.innerHTML = data.encounters.map(enc => `
+      <div class="card" style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px">
+          <div>
+            <b style="font-size:15px">${enc.indication}</b> · <span style="color:var(--muted)">${enc.date} (${enc.procedure_id})</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted)">Endoscopist: <b>${enc.endoscopist_id}</b> · BBPS: <b>${enc.bbps_scores ? enc.bbps_scores.total + '/9' : 'N/A'}</b></div>
+        </div>
+        <div style="font-size:13px;margin-bottom:12px;color:var(--text)">${enc.clinical_narrative || 'Standard colonoscopy procedure.'}</div>
+        <h4>Findings & Verified Pathology:</h4>
+        ${enc.findings.map(f => `
+          <div style="display:flex;gap:16px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--bg)">
+            <img src="${f.evidence_frame_url}" style="width:100px;height:75px;object-fit:cover;border-radius:8px;border:1px solid var(--line)" alt="Evidence Frame">
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between">
+                <b>${f.finding_id} (${f.location})</b>
+                <span class="pill" style="font-weight:700;color:${f.pathology_status==='SIGNED'?'var(--ok)':'var(--warn)'}">${f.pathology_status}</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin:4px 0">
+                Size: <b>${f.size_mm} mm</b> · Morphology: <b>${f.morphology}</b> · Clinician Review: <b style="color:var(--ok)">${f.physician_decision.toUpperCase()}</b>
+              </div>
+              <div style="font-size:12px;color:var(--accent)">
+                ${f.pathology_result ? `<b>Pathology Diagnosis:</b> ${f.pathology_result.diagnosis} (Signed by ${f.pathology_result.signed_by})` : '<i>Pathology: Pending signed laboratory receipt</i>'}
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px">
+                Surveillance Guidance: <b>${f.surveillance_recommendation || 'Provisional 3 years (pending pathology)'}</b>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+  } catch(e) {
+    histSecurityMsg.textContent = 'Network or system error: ' + e;
+    histSecurityMsg.style.color = '#d97706';
+  }
+}
+async function testCrossHospitalSecurity(){
+  histPatientInput.value = 'PATIENT-MUMBAI-99';
+  await loadPatientHistory('PATIENT-MUMBAI-99');
+}
+async function simulatePathologyArrival(){
+  const fId = pathFindingSelect.value;
+  pathReconcileResult.textContent = 'Transmitting signed pathology report...';
+  try {
+    const res = await chakraFeedback.request('Save pathology entry',`/api/v2/findings/${fId}/pathology`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        signed_by: 'DR-PATH-RAMESH-V',
+        diagnosis: fId === 'FND-2025-01' ? 'Tubular Adenoma with Low-Grade Dysplasia' : 'Serrated Polyp with No Dysplasia',
+        dysplasia_grade: fId === 'FND-2025-01' ? 'Low-Grade' : 'None',
+        margins: 'Negative / Clear (R0 Resection)',
+        icd_o_code: '8213/0'
+      })
+    });
+    const d = await res.json();
+    if(res.ok){
+      pathReconcileResult.innerHTML = `<span style="color:var(--ok)">Reconciled finding ${fId} with signed pathology. Preserved earlier decision: <b>${d.earlier_decision_preserved}</b>. Surveillance updated to: <b>${d.finding.surveillance_recommendation}</b></span>`;
+      await loadPatientHistory('DEMO-PATIENT-01');
+    } else {
+      pathReconcileResult.innerHTML = `<span style="color:#d97706">Error: ${d.detail}</span>`;
+    }
+  } catch(e) {
+    pathReconcileResult.innerHTML = `<span style="color:#d97706">Error: ${e}</span>`;
+  }
+}
+async function warmup(){
+  const d=await (await fetch('/api/warmup')).json();
+  const ok=d.status==='ready';
+  gpuDot.className='dot'+(ok?' ok':'');
+  gpuTxt.textContent=ok?`L4 Ready: ${d.gpu}`:`Vision: ${d.status}`;
+  wL4State.textContent=ok?`Online (${d.gpu})`:'Warming on demand';
+}
+async function loadCatalog(){
+  const d=await (await fetch('/api/v2/catalog')).json();
+  modelGrid.innerHTML=d.models.map(m=>`<div class="card"><div style="display:flex;justify-content:space-between"><b>${m.name}</b><span class="pill">${m.status}</span></div><p style="font-size:12px;color:var(--muted);margin:8px 0 0">${m.type} · ID: <code>${m.id}</code></p></div>`).join('');
+}
+async function mintRoom(){
+  const r=await (await chakraFeedback.request('Create pairing room','/api/v2/rooms',{method:'POST'})).json();
+  roomCode=r.code;
+  codeBox.textContent=roomCode;
+  procId.textContent=r.procedure_id;
+  consentStatus.textContent = (r.patient_consent && r.patient_consent.verified) ? (r.patient_consent.consent_id || 'DPDP Verified') : 'Awaiting Patient';
+  consentStatus.style.color = (r.patient_consent && r.patient_consent.verified) ? '#059669' : 'var(--warn)';
+  docLink.href='/v2/doctor?code='+roomCode;
+  phoneLink.href='/v2/phone?code='+roomCode;
+  renderQr(roomCode);
+  connectWs();
+}
+function renderQr(code){
+  if(!code) return;
+  const url=`${window.location.origin}/v2/phone?code=${code}`;
+  qrRoomCode.textContent=code;
+  qrUrlLabel.textContent=url;
+  const inlineBox=document.getElementById('qrInline');
+  if(inlineBox){
+    inlineBox.innerHTML='';
+    if(window.QRCode){ new QRCode(inlineBox,{text:url,width:72,height:72,correctLevel:QRCode.CorrectLevel.M}); }
+    else { inlineBox.textContent='QR unavailable. Enter the room code manually.'; }
+  }
+  const modalBox=document.getElementById('qrModalBox');
+  if(modalBox){
+    modalBox.innerHTML='';
+    if(window.QRCode){ new QRCode(modalBox,{text:url,width:220,height:220,correctLevel:QRCode.CorrectLevel.M}); }
+    else { modalBox.textContent='QR unavailable. Enter the room code manually.'; }
+  }
+}
+function openQrModal(){ qrModal.style.display='flex'; }
+function closeQrModal(){ qrModal.style.display='none'; }
+
+function connectWs(){
+  if(ws) ws.close();
+  const proto=location.protocol==='https:'?'wss:':'ws:';
+  ws=new WebSocket(`${proto}//${location.host}/ws/v2/${roomCode}/admin`);
+  ws.onmessage=e=>{
+    const m=JSON.parse(e.data);
+    if(m.type==='patient_consent_updated'){
+      consentStatus.textContent = m.patient_consent.consent_id || 'DPDP Verified';
+      consentStatus.style.color = '#059669';
+    }
+    if(m.type==='phone_status'){
+      phoneDot.className='dot'+(m.connected?' ok':'');
+      phoneTxt.textContent=m.connected?'Phone: Paired':'Phone: Waiting';
+      phoneState.textContent=m.connected?'Connected':'Disconnected';
+    }
+    if(m.type==='procedure_started'){ docState.textContent='Procedure started · awaiting a frame'; docState.style.color='#10b981'; }
+    if(m.type==='procedure_ended'){ docState.textContent='Procedure ended · review report'; docState.style.color='#0b57d0'; }
+    if(m.type==='hud_frame'){
+      const state=m.inference_status==='inference'
+        ? `Inference · verified model: ${m.verified_model||'not reported'}`
+        : m.inference_status==='preview'?'Preview only · no detector output':'Frame received · inference unverified';
+      frameCnt.textContent=`${m.frames_processed??0} · ${state}${m.device?' · '+m.device:''}`;
+    }
+  };
+}
+async function resultJSON(path,init){
+  const r=await fetch(path,init);const d=await r.json().catch(()=>null);
+  if(!r.ok||!d) throw new Error(typeof d?.detail==='string'?d.detail:`Request failed (HTTP ${r.status}).`);
+  return d;
+}
+async function applyConfig(){
+  if(!roomCode) return;
+  const requested={model:modelSel.value,conf:parseFloat(confRange.value),worker:workerSel.value,endoscopist_id:docId.value};
+  cfgMsg.textContent='Saving room preferences…';
+  try{
+    const d=await resultJSON(`/api/v2/rooms/${roomCode}/config`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(requested)});
+    if(d.ok!==true) throw new Error('Configuration save was not confirmed.');
+    const room=d.room||requested;
+    cfgMsg.textContent=`Room preferences saved: requested model ${room.model||requested.model}, threshold ${Number(room.conf??requested.conf).toFixed(2)}, worker ${room.worker||requested.worker}. Actual inference is not verified until a frame result arrives.`;
+  }catch(e){cfgMsg.textContent='Configuration not verified: '+e.message;}
+}
+async function copyCode(){ if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);chakraFeedback.emit("success","Pairing code copied")}catch{chakraFeedback.emit("error","Could not copy pairing code")} }
+function mediaEvent(video,event,trigger){
+  return new Promise((resolve,reject)=>{
+    const clear=()=>{clearTimeout(timer);video.removeEventListener(event,ok);video.removeEventListener('error',fail);};
+    const ok=()=>{clear();resolve();};const fail=()=>{clear();reject(new Error('Could not decode a video frame.'));};
+    const timer=setTimeout(fail,8000);
+    video.addEventListener(event,ok,{once:true});video.addEventListener('error',fail,{once:true});
+    try{trigger();}catch(e){clear();reject(e);}
+  });
+}
+async function sampleVideo(src){
+  const v=tmpVid;
+  try{
+    await mediaEvent(v,'loadeddata',()=>{v.src=src;v.load();});
+    if(Number.isFinite(v.duration)&&v.duration>0){
+      const sampleAt=Math.min(1,v.duration/2);
+      if(sampleAt>0) await mediaEvent(v,'seeked',()=>{v.currentTime=sampleAt;});
+    }
+    if(!v.videoWidth||!v.videoHeight) throw new Error('No frame is available.');
+    const c=document.createElement('canvas');c.width=640;c.height=Math.round(640*(v.videoHeight/v.videoWidth));
+    c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+    const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',0.85));
+    if(!blob) throw new Error('Could not extract the selected frame.');
+    return blob;
+  }finally{v.pause();v.removeAttribute('src');v.load();}
+}
+let frameTestBusy=false;
+async function checkFrame(label,read){
+  if(frameTestBusy) return;
+  if(!roomCode){testMeta.textContent='Create a pairing room first.';return;}
+  const selectedRoom=roomCode;
+  const requested=modelSel.value;
+  frameTestBusy=true;testImg.classList.add('hide');testImg.removeAttribute('src');
+  testMeta.textContent='Preparing one frame…';
+  try{
+    const blob=await read();
+    testMeta.textContent='Requesting a single-frame result…';
+    const fd=new FormData();fd.append('file',blob,label||'frame.jpg');
+    const d=await resultJSON(`/api/v2/rooms/${selectedRoom}/admin-test-frame`,{method:'POST',body:fd});
+    if(selectedRoom!==roomCode){testMeta.textContent='Room changed. Run the check again.';return;}
+    const parts=['Single frame'];
+    if(d.inference_status==='inference'){
+      parts.push('Inference returned',`Verified model: ${d.verified_model||'not reported'}`);
+      if(Number.isFinite(d.applied_confidence_threshold))parts.push(`Applied threshold: ${d.applied_confidence_threshold}`);
+      if(Number.isFinite(d.latency_ms))parts.push(`${d.latency_ms} ms for this frame`);
+      if(Number.isInteger(d.count))parts.push(`Candidates: ${d.count}`);
+    }else if(d.inference_status==='preview') parts.push('Preview only. No detector ran; candidate count and accuracy are unknown.');
+    else parts.push('Inference status not verified.');
+    parts.push(`Requested model: ${d.requested_model||requested}`);
+    if(d.device) parts.push(`Device: ${d.device}`);
+    testMeta.textContent=parts.join(' · ');
+    if(d.overlay_jpg_b64){testImg.src='data:image/jpeg;base64,'+d.overlay_jpg_b64;testImg.classList.remove('hide');}
+    loadRuns();
+  }catch(e){testMeta.textContent='Single-frame check failed: '+e.message;}
+  finally{frameTestBusy=false;}
+}
+async function runAdminTest(){
+  const f=testFile.files[0];
+  if(!f){testMeta.textContent='Choose an image or video first.';return;}
+  return checkFrame(f.name,async()=>{
+    if(!f.type.startsWith('video/'))return f;
+    const src=URL.createObjectURL(f);
+    try{return await sampleVideo(src);}finally{URL.revokeObjectURL(src);}
+  });
+}
+async function loadAnalytics(){
+  bqWrap.innerHTML='<div class="card skeleton skeleton-card"></div><div class="card skeleton skeleton-card"></div>';
+  const d=await (await fetch('/api/v2/analytics')).json();
+  if(!d.metrics||!d.metrics.length){ bqWrap.innerHTML='<div class="card">No signed-off procedures in BigQuery yet. Complete a Doctor HUD sign-off to populate live metrics.</div>'; return; }
+  bqWrap.innerHTML=d.metrics.map(r=>`<div class="card"><h3>${r.endoscopist_id}</h3>
+    <div class="row"><span>Signed Procedures</span><b>${r.total_procedures}</b></div>
+    <div class="row"><span>Mean Withdrawal</span><b>${r.mean_withdrawal_min} min</b></div>
+    <div class="row"><span>Mean reported latency</span><b>${r.mean_gpu_ms} ms</b></div>
+    <div style="margin-top:10px;font-size:12px">Recorded candidate rate: <b>${r.pdr_pct}%</b><div class="barwrap"><div class="bar" style="width:${Math.min(100,r.pdr_pct||0)}%"></div></div></div>
+    <div style="margin-top:8px;font-size:12px">BBPS Prep Adequacy: <b>${r.prep_adequacy_pct}%</b><div class="barwrap"><div class="bar" style="width:${Math.min(100,r.prep_adequacy_pct||0)}%"></div></div></div>
+  </div>`).join('');
+}
+async function loadClips(){
+  try{
+    const d=await (await fetch('/api/v2/demo-videos')).json();
+    cloudClipSel.innerHTML=d.videos.map(v=>`<option value="${v.name}" data-url="${v.stream_url}" data-fmt="${v.format}">${v.name} (${(v.size_bytes/1024).toFixed(0)} KB)</option>`).join('');
+  }catch(e){}
+}
+async function runCloudClipTest(){
+  const opt=cloudClipSel.options[cloudClipSel.selectedIndex];
+  if(!opt){testMeta.textContent='Choose a cloud demo clip first.';return;}
+  const name=opt.value, fmt=opt.getAttribute('data-fmt'), url=opt.getAttribute('data-url');
+  return checkFrame(name,async()=>{
+    if(fmt!=='avi') return sampleVideo(url);
+    const r=await fetch(`/api/v2/demo-videos/${encodeURIComponent(name)}/frame?idx=0`);
+    if(!r.ok)throw new Error(`Demo frame unavailable (HTTP ${r.status}).`);
+    return r.blob();
+  });
+}
+
+let allRuns=[];
+let selectedRunId=null;
+
+async function loadRuns(){
+  try{
+    const res=await fetch('/api/v2/runs');
+    const data=await res.json();
+    allRuns=Array.isArray(data)?data:(data.runs||[]);
+    if(document.getElementById('runCountBadge')) runCountBadge.textContent=`${allRuns.length} Runs`;
+    filterRunsTable();
+  }catch(e){
+    if(document.getElementById('runsTableBody')) runsTableBody.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:20px;color:#d97706">Failed to load runs: ${e}</td></tr>`;
+  }
+}
+
+function filterRunsTable(){
+  if(!document.getElementById('runSearchInput')) return;
+  const q=(runSearchInput.value||'').toLowerCase().trim();
+  const st=runStatusFilter.value;
+
+  const filtered=allRuns.filter(r=>{
+    const matchesQ=!q||
+      (r.run_id&&r.run_id.toLowerCase().includes(q))||
+      (r.input_clip&&r.input_clip.toLowerCase().includes(q))||
+      (r.model&&r.model.toLowerCase().includes(q))||
+      (r.execution_worker&&r.execution_worker.toLowerCase().includes(q))||
+      (r.review_status&&r.review_status.toLowerCase().includes(q));
+    const matchesSt=st==='all'||r.review_status===st;
+    return matchesQ&&matchesSt;
+  });
+
+  renderRunsTable(filtered);
+}
+
+function renderRunsTable(runs){
+  if(!document.getElementById('runsTableBody')) return;
+  if(!runs.length){
+    runsTableBody.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--muted)">No backend runs match filter.</td></tr>`;
+    return;
+  }
+
+  runsTableBody.innerHTML=runs.map(r=>{
+    let stBadge='<span class="badge badge-warn">Pending</span>';
+    if(r.review_status==='accepted') stBadge='<span class="badge badge-ok">Accepted (FL)</span>';
+    else if(r.review_status==='dismissed') stBadge='<span class="badge badge-danger">Dismissed</span>';
+
+    const ts=r.timestamp?(new Date(r.timestamp).toLocaleString()):'--';
+    const clip=r.input_clip||'Live Feed';
+    const fps=r.fps?`${Number(r.fps).toFixed(1)} FPS`:'--';
+    const frames=`${r.frames_total||1} (${r.frames_flagged||0})`;
+
+    return `<tr>
+      <td><a href="javascript:void(0)" onclick="openInReview('${r.run_id}')" style="font-family:monospace;font-weight:700;color:var(--accent);text-decoration:none">${r.run_id}</a></td>
+      <td style="font-size:12px;color:var(--muted)">${ts}</td>
+      <td><b>${clip}</b></td>
+      <td><code>${r.model||'not reported'}</code></td>
+      <td>${frames}</td>
+      <td><span style="font-weight:600;color:var(--ok)">${fps}</span></td>
+      <td style="font-size:12px;color:var(--muted)">${r.execution_worker||'Cloud Run NVIDIA L4'}</td>
+      <td>${stBadge}</td>
+      <td style="text-align:center">
+        <button class="btn ghost" style="padding:4px 10px;font-size:11.5px" onclick="openInReview('${r.run_id}')">Review →</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function switchToReviewTab(){
+  const navBtns=document.querySelectorAll('.nav');
+  tab('review',navBtns[6]);
+}
+
+function openInReview(runId){
+  selectedRunId=runId;
+  switchToReviewTab();
+  if(document.getElementById('reviewRunSel')) reviewRunSel.value=runId;
+  displayRunInReview(runId);
+}
+
+async function loadReviewTab(){
+  try{
+    const res=await fetch('/api/v2/runs');
+    const data=await res.json();
+    allRuns=Array.isArray(data)?data:(data.runs||[]);
+    
+    if(document.getElementById('reviewRunSel')){
+      reviewRunSel.innerHTML=allRuns.map(r=>{
+        const tag=r.review_status==='accepted'?'[ACCEPTED]':(r.review_status==='dismissed'?'[DISMISSED]':'[PENDING]');
+        return `<option value="${r.run_id}">${tag} ${r.run_id} · ${r.input_clip||'Clip'} (${r.model})</option>`;
+      }).join('');
+
+      const targetId=selectedRunId||(allRuns[0]?allRuns[0].run_id:null);
+      if(targetId){
+        reviewRunSel.value=targetId;
+        displayRunInReview(targetId);
+      }
+    }
+  }catch(e){
+    console.error('Failed to load review tab runs:',e);
+  }
+}
+
+function onReviewRunSelect(){
+  if(!reviewRunSel) return;
+  selectedRunId=reviewRunSel.value;
+  displayRunInReview(selectedRunId);
+}
+
+function displayRunInReview(runId){
+  selectedRunId=runId;
+  const run=allRuns.find(r=>r.run_id===runId);
+  if(!run) return;
+
+  if(document.getElementById('sumRunId')) sumRunId.textContent=run.run_id;
+  if(document.getElementById('sumTs')) sumTs.textContent=run.timestamp?(new Date(run.timestamp).toLocaleString()):'--';
+  if(document.getElementById('sumHosp')) sumHosp.textContent=run.hospital_id||'HOSP-CHENNAI-01';
+  if(document.getElementById('sumModel')) sumModel.textContent=run.model;
+  if(document.getElementById('sumThresh')) sumThresh.textContent=run.threshold!=null?Number(run.threshold).toFixed(2):'0.45';
+  if(document.getElementById('sumFrames')) sumFrames.textContent=`${run.frames_total||1} frames / ${run.frames_flagged||0} flagged`;
+  if(document.getElementById('sumFps')) sumFps.textContent=run.fps?`${Number(run.fps).toFixed(1)} FPS`:'--';
+  if(document.getElementById('sumWorker')) sumWorker.textContent=run.execution_worker||'Cloud Run NVIDIA L4';
+
+  if(document.getElementById('sumFlStatus')){
+    if(run.fl_eligible||run.review_status==='accepted'){
+      sumFlStatus.innerHTML='<span class="badge badge-ok">FL-ELIGIBLE</span>';
+    }else if(run.review_status==='dismissed'){
+      sumFlStatus.innerHTML='<span class="badge badge-danger">DISMISSED</span>';
+    }else{
+      sumFlStatus.innerHTML='<span class="badge badge-warn">AWAITING REVIEW</span>';
+    }
+  }
+
+  if(document.getElementById('reviewReason')) reviewReason.value=run.clinician_notes||'';
+  if(document.getElementById('reviewFeedback')) reviewFeedback.textContent='';
+
+  const clip=run.input_clip||'';
+  reviewVideo.onerror=null; reviewVideo.pause(); reviewVideo.removeAttribute('src'); reviewVideo.load();
+  reviewImg.onerror=null; reviewImg.removeAttribute('src');
+  for(const panel of [reviewVideoWrap,reviewImgWrap,reviewNoMedia,evidenceGalleryWrap])panel.classList.add('hide');
+  previewBadge.textContent=clip||run.run_id;
+
+  function notice(message){
+    reviewVideoWrap.classList.add('hide');reviewImgWrap.classList.add('hide');
+    reviewNoMedia.classList.remove('hide');reviewNoMedia.textContent=message+' ';
+    const button=document.createElement('button');button.className='btn ghost';button.textContent='Browse saved evaluation replays';
+    button.onclick=()=>document.getElementById('galaxyNav').click();
+    reviewNoMedia.append(button);
+  }
+  const procedure=clip.startsWith('procedure_') && !!run.procedure_id;
+  const first=run.flagged_evidence?.find(e=>e.evidence_url);
+  const source=procedure ? (run.gcs_evidence_uris?.[0] || (run.media_url?.startsWith('data:image/') ? run.media_url : null))
+                         : (run.media_url || first?.evidence_url);
+  const shortClip=['/api/v2/demo-videos/ldpolyp_clip01.mp4','/api/v2/demo-videos/sun_seg_seq01.mp4'].includes(source);
+  previewTitle.textContent=procedure?'Procedure evidence':'Run evidence';
+  if(!source){
+    notice(procedure?'No recording or evidence frame was saved for this procedure.':'No media was attached to this run.');
+  }else if(source.startsWith('gs://girpolypposframesrealcolon-chakra-models/')){
+    reviewNoMedia.textContent='This run has a private evidence file. ';
+    const a=document.createElement('a');a.textContent='Open saved evidence';a.target='_blank';a.rel='noopener';
+    const url='https://storage.cloud.google.com/'+source.slice(5).split('/').map(encodeURIComponent).join('/');
+    a.href='https://accounts.google.com/AccountChooser?continue='+encodeURIComponent(url);
+    reviewNoMedia.append(a);reviewNoMedia.classList.remove('hide');
+  }else if(source.startsWith('data:image/') || source.startsWith('/api/v2/demo-videos/')){
+    const avi=/\.avi$/i.test(source);
+    const image=avi||source.startsWith('data:image/')||/\/frame(?:\?|$)/.test(source)||/\.(jpg|jpeg|png)$/i.test(source);
+    if(image){
+      reviewImgWrap.classList.remove('hide');reviewImg.onerror=()=>notice('The saved evidence frame could not be loaded.');
+      reviewImg.src=avi?source+'/frame?idx=0':source;previewTitle.textContent='Evidence frame';
+    }else{
+      reviewVideoWrap.classList.remove('hide');reviewVideo.onerror=()=>notice('The recording could not be played in this browser.');
+      reviewVideo.src=source;
+      previewTitle.textContent=shortClip?'Video playback · 24-frame excerpt':'Video playback';
+    }
+  }else{notice('No supported preview is available for this media source.');}
+
+  if(run.flagged_evidence&&run.flagged_evidence.length){
+    evidenceGalleryWrap.classList.remove('hide');
+    evidenceChips.innerHTML=run.flagged_evidence.map((ev,idx)=>`
+      <button class="pill" style="cursor:pointer;font-size:11px" ${shortClip && ev.frame_idx>=24?'disabled title="Outside the saved 24-frame excerpt"':''} onclick="inspectEvidenceFrame(${idx})">
+        Frame #${ev.frame_idx!=null?ev.frame_idx:idx}${shortClip && ev.frame_idx>=24?' · outside excerpt':''} (Conf: ${ev.conf!=null?Number(ev.conf).toFixed(2):'--'})
+      </button>
+    `).join('');
+  }
+}
+
+function inspectEvidenceFrame(idx){
+  const run=allRuns.find(r=>r.run_id===selectedRunId);
+  if(!run||!run.flagged_evidence||!run.flagged_evidence[idx]) return;
+  const ev=run.flagged_evidence[idx];
+  if(run.input_clip&&run.input_clip.endsWith('.avi')){
+    reviewImgWrap.classList.remove('hide');
+    reviewVideoWrap.classList.add('hide');
+    reviewImg.src=`/api/v2/demo-videos/${run.input_clip}/frame?idx=${ev.frame_idx||0}`;
+  }else if(reviewVideo&&!reviewVideoWrap.classList.contains('hide')){
+    if(ev.frame_idx!=null){
+      reviewVideo.currentTime=Math.max(0,ev.frame_idx/(["ldpolyp_clip01.mp4","sun_seg_seq01.mp4"].includes(run.input_clip)?15:(run.fps||30.0)));
+      reviewVideo.play().catch(()=>{});
+    }
+  }
+}
+
+async function submitRunReview(decision){
+  if(!selectedRunId) return alert('Select a run to review first');
+  const reason=reviewReason.value.trim();
+  reviewFeedback.textContent=`Submitting clinician ${decision}...`;
+  reviewFeedback.style.color='var(--accent)';
+
+  try{
+    const res=await chakraFeedback.request('Save review',`/api/v2/runs/${selectedRunId}/review`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        decision:decision,
+        reason:reason,
+        reviewer_id:'DR-GOKUL-R'
+      })
+    });
+    const d=await res.json();
+    if(res.ok){
+      reviewFeedback.innerHTML=`<span style="color:var(--ok)">Run ${selectedRunId} successfully recorded as <b>${decision.toUpperCase()}</b> (FL-eligible: true).</span>`;
+      await loadReviewTab();
+      await loadRuns();
+    }else{
+      reviewFeedback.innerHTML=`<span style="color:#d97706">Error: ${d.detail}</span>`;
+    }
+  }catch(e){
+    reviewFeedback.innerHTML=`<span style="color:#d97706">Submission failed: ${e}</span>`;
+  }
+}
+
+async function exportFlManifest(){
+  try{
+    const res=await chakraFeedback.request('Prepare manifest','/api/v2/runs/export-fl-manifest');
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const blob=await res.blob();
+    const url=window.URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='chakra_fl_dataset_manifest.jsonl';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  }catch(e){
+    alert('Failed to export FL manifest: '+e);
+  }
+}
+
+warmup(); loadCatalog(); loadClips(); mintRoom(); loadRuns();
+</script><script src="/v2/assets/evaluation-galaxy.js"></script><script>if(!location.hash || location.hash==="#results") tab("galaxy",document.getElementById("galaxyNav"));</script><script>(()=>{const nav=[...document.querySelectorAll('.side button.nav')],menu=document.querySelector('.mobile-sections');if(!menu)return;nav.forEach((b,i)=>{menu.add(new Option(b.textContent,i));b.addEventListener('click',()=>menu.value=i)});menu.selectedIndex=Math.max(0,nav.findIndex(b=>b.classList.contains('active')));menu.onchange=()=>nav[menu.selectedIndex].click()})();</script><script>
+(()=>{
+ const slider=document.getElementById('confRange'), wrap=slider.parentElement, wheel=wrap.querySelector('img');
+ function render(){
+   const fraction=(slider.valueAsNumber-Number(slider.min))/(Number(slider.max)-Number(slider.min));
+   const diameter=parseFloat(getComputedStyle(wrap).getPropertyValue('--wheel'));
+   const distance=fraction*Math.max(0,wrap.clientWidth-diameter);
+   wrap.style.setProperty('--fill',(100*fraction)+'%');
+   wrap.style.setProperty('--travel',distance+'px');
+   wrap.style.setProperty('--angle',(distance*360/(Math.PI*diameter))+'deg');
+ }
+ function enable(){if(!wheel.naturalWidth)return;render();wrap.classList.add('ready')}
+ wheel.addEventListener('load',enable);enable();
+ slider.addEventListener('input',render);new ResizeObserver(render).observe(wrap);
+})();
+</script>
+<script src="/v2/assets/voice-controls.js"></script>
+<script>
+if(window.ChakraVoice){
+  const adminTab=(id)=>()=>{
+    const button=[...document.querySelectorAll('.side .nav')].find(b=>b.getAttribute('onclick')?.startsWith("tab('"+id+"',"));
+    if(!button) throw new Error('This Admin section is unavailable.');
+    button.click();
+    return 'Opened '+button.textContent.replace(/^\d+\.\s*/, '')+'.';
+  };
+  const showSetup=adminTab('setup');
+  const setEighty=()=>{showSetup();const slider=document.getElementById('confRange');slider.value='0.80';slider.dispatchEvent(new Event('input',{bubbles:true}));return 'Requested threshold set to 0.80 in the form. Apply configuration to save.';};
+  function chooseAdminClip(step){
+    showSetup();
+    const select=document.getElementById('cloudClipSel');
+    if(!select?.options.length)throw new Error('No cloud demo clips are available.');
+    select.selectedIndex=step===0?0:(select.selectedIndex+1)%select.options.length;
+    return 'Selected '+select.options[select.selectedIndex].text+'. No test was started.';
+  }
+  function chooseAdminWorker(value){
+    showSetup();document.getElementById('workerSel').value=value;
+    return value==='cpu_preview'?'CPU preview selected. Apply configuration to save.':'L4 worker selected as a preference. Apply configuration to save.';
+  }
+  ChakraVoice.mount({context:()=>JSON.stringify([roomCode,modelSel.value,confRange.value,workerSel.value,docId.value,cloudClipSel.value]),commands:[
+    {phrase:'show setup',description:'Open Setup and Pairing.',run:showSetup},
+    {phrase:'show model registry',description:'Open the model catalog.',run:adminTab('models')},
+    {phrase:'show workers',description:'Open Compute Workers.',run:adminTab('workers')},
+    {phrase:'show analytics',description:'Open analytics.',run:adminTab('analytics')},
+    {phrase:'show patient history',description:'Open the demo patient history section.',run:adminTab('history')},
+    {phrase:'show runs',description:'Open Runs.',run:adminTab('runs')},
+    {phrase:'show review',description:'Open the review page without changing any decision.',run:adminTab('review')},
+    {phrase:'show patient results map',description:'Open the demo results map.',run:adminTab('galaxy')},
+    {phrase:'create demo room',description:'Create a new demo pairing room; requires spoken confirmation.',confirm:true,run:async()=>{showSetup();const previous=roomCode;await mintRoom();if(!roomCode||roomCode===previous)return 'No new room verified. Check the console.';return 'Demo room created. The pairing code is displayed.';}},
+    {phrase:'show pairing code',description:'Show the current code and QR.',run:()=>{if(!roomCode)throw new Error('Create a demo room first.');showSetup();openQrModal();return 'Pairing code and QR opened.';}},
+    {phrase:'close pairing code',description:'Dismiss the pairing QR.',run:()=>{closeQrModal();return 'Pairing code closed.';}},
+    {phrase:'set confidence to eighty percent',description:'Set the draft slider to 0.80. Requires confirmation; does not apply room configuration.',confirm:true,run:setEighty},
+    {phrase:'set confidence to 80 percent',description:'Numeric alternate for the threshold setting.',confirm:true,run:setEighty},
+    {phrase:'select cpu preview',description:'Select CPU preview in the form. No detector is run.',run:()=>chooseAdminWorker('cpu_preview')},
+    {phrase:'select l four worker',description:'Select the L4 worker preference in the form.',run:()=>chooseAdminWorker('cloud_run_l4')},
+    {phrase:'apply configuration',description:'Send the current model, threshold and worker preferences; requires confirmation.',confirm:true,run:async()=>{if(!roomCode)throw new Error('Create a demo room first.');showSetup();await applyConfig();return document.getElementById('cfgMsg').textContent;}},
+    {phrase:'select first demo clip',description:'Select the first available clip without running it.',run:()=>chooseAdminClip(0)},
+    {phrase:'select next demo clip',description:'Move to the next available clip without running it.',run:()=>chooseAdminClip(1)},
+    {phrase:'run single frame check',description:'Check one frame from the selected demo clip; requires confirmation. No whole-clip test.',confirm:true,run:async()=>{showSetup();await runCloudClipTest();return document.getElementById('testMeta').textContent;}}
+  ]});
+}
+</script>
+</body></html>
+
