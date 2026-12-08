@@ -9,9 +9,9 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from v2_isolated_app import FRAME, main
 import clinical_pipeline as cp
 import voice_service as vs
-from v2_isolated_app import FRAME, main
 
 ROOT = Path(__file__).resolve().parents[1]
 CLIENT = TestClient(main.app)

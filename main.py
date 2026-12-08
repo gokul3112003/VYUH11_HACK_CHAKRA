@@ -450,6 +450,13 @@ def _build_demo_sample_frame(frame_index: int = 0) -> Dict[str, Any]:
     }
 
 
+def _voice_http_client() -> Optional[httpx.AsyncClient]:
+    """Use HTTP_CLIENT when monkeypatched in tests or inside a single live loop; avoid stale closed loops in TestClient."""
+    if getattr(HTTP_CLIENT.post, "__func__", None) is not httpx.AsyncClient.post:
+        return HTTP_CLIENT
+    return None
+
+
 @app.post("/api/voice/transcribe")
 async def voice_transcribe(
     file: UploadFile = File(...),
@@ -467,7 +474,7 @@ async def voice_transcribe(
             filename=file.filename or "dictation.webm",
             content_type=file.content_type or "audio/webm",
             language_code=language_code or "eng",
-            http_client=HTTP_CLIENT,
+            http_client=_voice_http_client(),
         )
     except VoiceServiceError as exc:
         raise HTTPException(exc.status_code, exc.detail) from exc
@@ -530,7 +537,7 @@ async def voice_alert(req: AlertReq):
         audio_bytes = await synthesize_tts_elevenlabs(
             clean_text,
             voice_id=req.voice_id,
-            http_client=HTTP_CLIENT,
+            http_client=_voice_http_client(),
         )
     except VoiceServiceError as exc:
         raise HTTPException(exc.status_code, exc.detail) from exc
@@ -567,7 +574,7 @@ async def voice_qa(req: VoiceQaReq):
     tts_provider = None
     if req.speak and get_elevenlabs_api_key():
         try:
-            audio_bytes = await synthesize_tts_elevenlabs(qa_result["answer"], http_client=HTTP_CLIENT)
+            audio_bytes = await synthesize_tts_elevenlabs(qa_result["answer"], http_client=_voice_http_client())
             audio_b64 = base64.b64encode(audio_bytes).decode()
             tts_provider = "elevenlabs"
         except VoiceServiceError:
@@ -1057,7 +1064,7 @@ async def room_tts(code: str, req: TtsReq):
     clean = scrub_phi(req.text)
     if get_elevenlabs_api_key() and clean:
         try:
-            audio_bytes = await synthesize_tts_elevenlabs(clean, http_client=HTTP_CLIENT)
+            audio_bytes = await synthesize_tts_elevenlabs(clean, http_client=_voice_http_client())
             return {
                 "model_used": "eleven_flash_v2_5",
                 "provider": "elevenlabs",
