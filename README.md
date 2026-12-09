@@ -6,8 +6,8 @@
 
 ## 1. Live Demo & Test Credentials
 
-- **Deployed URL (Cloud Run):** `[INSERT_CLOUD_RUN_URL_HERE]`
-- **One-Click Judge Demo:** Open the deployed URL (or `/v2/doctor?demo=1`) and click **One-Click Judge Demo** to immediately run synthetic polyp detection, ElevenLabs Flash TTS audio alerts, and ElevenLabs Scribe voice dictation without uploading any medical files.
+- **Live Deployed URL:** https://chakra-hud.onrender.com/
+- **One-Click Judge Demo:** Open https://chakra-hud.onrender.com/ (or https://chakra-hud.onrender.com/v2/doctor?demo=1) and click **One-Click Judge Demo** to immediately run synthetic polyp detection, ElevenLabs Flash TTS audio alerts, and ElevenLabs Scribe voice dictation without uploading any medical files.
 - **Local Guest Reviewer Credentials (when running `docker-compose.yml`):**
   - **Guest ID:** `guest`
   - **Password:** `chakra-demo`
@@ -59,7 +59,7 @@ CHAKRA integrates the official **ElevenLabs API** across the entire sterile-fiel
 | **Backend & API** | FastAPI, Uvicorn, Pydantic v2, HTTPX, Pillow | REST + WebSocket clinical room engine (`main.py`), role-gated access (`clinical_access.py`, `guest_review.py`) |
 | **Clinical HUD Frontend** | Vanilla HTML5 / CSS3 / ES6 + Web Audio / MediaRecorder | Accessible non-red high-contrast HUD (`doctor.html`, `admin.html`, `phone.html`) |
 | **Standards & Storage** | ABDM FHIR R4 `DiagnosticReport`, Google Cloud Storage, BigQuery | Interoperable report export and post-attestation quality metrics |
-| **Deployment** | Docker & Google Cloud Run | Stateless container listening on `$PORT` (`8080`) with `/health` probe |
+| **Deployment** | Docker, Render Blueprint (`render.yaml`), & Google Cloud Run | Stateless container listening on `$PORT` (`8080`) with `/health` probe |
 
 ---
 
@@ -110,6 +110,12 @@ docker run -p 8080:8080 \
   -e GEMINI_API_KEY=your_gemini_api_key \
   chakra-hud
 ```
+
+### Deploy via Render Blueprint (`render.yaml`)
+
+1. Connect your GitHub repository to [Render](https://render.com/) using **New + → Blueprint** (or deploy directly from [render.yaml](render.yaml)).
+2. Set the secret environment variables in the Render dashboard (`ELEVENLABS_API_KEY`, `GEMINI_API_KEY`).
+3. Render builds [Dockerfile](Dockerfile), checks `/health`, and serves the live clinical HUD with `CHAKRA_PUBLIC_DEMO=1`.
 
 ### Deploy to Google Cloud Run
 
